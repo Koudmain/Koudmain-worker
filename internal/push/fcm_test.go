@@ -48,7 +48,10 @@ func TestFCMSenderSendSuccess(t *testing.T) {
 			Notification map[string]string `json:"notification"`
 			Data         map[string]string `json:"data"`
 			Android      struct {
-				CollapseKey string `json:"collapse_key"`
+				CollapseKey  string `json:"collapse_key"`
+				Notification struct {
+					Tag string `json:"tag"`
+				} `json:"notification"`
 			} `json:"android"`
 		} `json:"message"`
 	}
@@ -73,6 +76,7 @@ func TestFCMSenderSendSuccess(t *testing.T) {
 	if body.Message.Token != "android-token" ||
 		body.Message.Notification["title"] != "t" || body.Message.Notification["body"] != "b" ||
 		body.Message.Android.CollapseKey != "application:1" ||
+		body.Message.Android.Notification.Tag != "application:1" ||
 		body.Message.Data["type"] != "application" || body.Message.Data["id"] != "12" {
 		t.Fatalf("unexpected FCM message: %+v", body.Message)
 	}

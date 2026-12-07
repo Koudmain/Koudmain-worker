@@ -71,7 +71,12 @@ func (s *FCMSender) Send(ctx context.Context, token string, payload model.PushPa
 		Data: toFCMData(payload.Data),
 	}
 	if payload.CollapseID != "" {
-		message.Android = &messaging.AndroidConfig{CollapseKey: payload.CollapseID}
+		// CollapseKey only merges messages queued while the device is offline; the
+		// notification tag is what replaces the one already shown in the tray.
+		message.Android = &messaging.AndroidConfig{
+			CollapseKey:  payload.CollapseID,
+			Notification: &messaging.AndroidNotification{Tag: payload.CollapseID},
+		}
 	}
 
 	if _, err := s.client.Send(ctx, message); err != nil {
