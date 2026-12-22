@@ -1,0 +1,14 @@
+# Global allowlist for tests, mock credentials, and CI configs
+filter = '''
+containsAny(finding.secret, [
+  "password",
+  "postgres",
+  "redis",
+  "test-",
+  "change-me",
+  "random",
+])
+'''
+
+[extend]
+useDefault = true
