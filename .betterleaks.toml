@@ -1,12 +1,19 @@
 # Global allowlist for tests, mock credentials, and CI configs
 filter = '''
-containsAny(finding.secret, [
-  "password",
-  "postgres",
-  "redis",
-  "test-",
-  "change-me",
-  "random",
+finding.secret in [
+    "Password123!",
+    "password123",
+    "fakepassword",
+    "hashed_password",
+    "new_hashed_password",
+    "random_hash",
+    "postgres",
+    "postgres-password",
+    "redis-password",
+    "redispassword",
+    "change-me",
+] || startsWithAny(finding.secret, [
+    "test-",
 ])
 '''
 
