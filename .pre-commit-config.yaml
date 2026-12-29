@@ -2,7 +2,7 @@ repos:
   - repo: local
     hooks:
       - id: go-format
-        name: 🎨 Format Go project
+        name: Format Go project
         entry: golangci-lint fmt
         language: system
         types: [go]
@@ -11,7 +11,7 @@ repos:
   - repo: local
     hooks:
       - id: go-linter
-        name: 🔍 Lint Go project
+        name: Lint Go project
         entry: golangci-lint run
         language: system
         types: [go]
@@ -20,8 +20,19 @@ repos:
   - repo: local
     hooks:
       - id: betterleaks-docker
-        name: 🔒 Detect hardcoded secrets
-        description: Detect hardcoded secrets using Betterleaks
-        entry: ghcr.io/betterleaks/betterleaks:latest git --pre-commit --redact --staged --verbose
-        language: docker_image
+        name: Detect hardcoded secrets
+        description: Detect hardcoded secrets using Betterleaks (staged locally, commit range in CI)
+        entry: >-
+          bash -c 'set -o pipefail &&
+          if [ -n "$PRE_COMMIT_FROM_REF" ] && [ -n "$PRE_COMMIT_TO_REF" ]; then
+            docker run --rm -v "$PWD:/repo:ro" -v "$PWD/.betterleaks.toml:/config.toml:ro" \
+            ghcr.io/betterleaks/betterleaks:v2 git /repo --revision="$PRE_COMMIT_FROM_REF..$PRE_COMMIT_TO_REF" --config /config.toml --redact;
+          else
+            git diff --cached --no-ext-diff --no-textconv --no-color --src-prefix=a/ --dst-prefix=b/ |
+            docker run --rm -i -v "$PWD/.betterleaks.toml:/config.toml:ro" \
+            ghcr.io/betterleaks/betterleaks:v2 stdin --git-diff --config /config.toml --redact;
+          fi'
+        language: system
         pass_filenames: false
+        always_run: true
+        stages: [pre-commit]
