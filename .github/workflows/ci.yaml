@@ -27,9 +27,23 @@ jobs:
       run-precommit: true
     secrets: inherit
 
+  build:
+    name: "Build"
+    if: github.event_name == 'push' || (github.event.action == 'labeled' && (github.event.label.name == 'force ci' || github.event.label.name == 'to merge'))
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+      - run: go build ./...
+
   label-cleanup:
     name: "Label cleanup"
-    needs: [force-ci]
+    needs: [force-ci, build]
     if: always() && (github.event_name == 'push' || (github.event.action == 'labeled' && (github.event.label.name == 'force ci' || github.event.label.name == 'to merge')))
     uses: Koudmain/.github/.github/workflows/reusable-label-cleanup.yml@main
     permissions:
